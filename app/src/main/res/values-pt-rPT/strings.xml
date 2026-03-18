@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">demonstração do aplicativo</string>
+    <string name="titulo">Galeria de Telefones</string>
+    <string name="autor">Autor: Miguel Díaz</string>
+    <string name="descripcion">
+        Alejandro Garnacho Ferreyra é um jogador de futebol argentino que atua como atacante no Manchester United da Premier League da Inglaterra.
+    </string>
+</resources>

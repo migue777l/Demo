@@ -1,0 +1,5 @@
+<resources> <string name="app_name">Demo Application</string>
+    <string name="titulo">Phone Gallery</string>
+    <string name="autor">Author: Miguel Díaz</string>
+    <string name="descripcion"> Alejandro Garnacho Ferreyra is an Argentine footballer who plays as a forward for Manchester United in the Premier League. </string>
+</resources>
