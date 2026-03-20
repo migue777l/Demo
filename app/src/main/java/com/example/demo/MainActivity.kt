@@ -1,47 +1,41 @@
 package com.example.demo
 
+import android.app.Activity
+import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
+import android.net.Uri
 import android.os.Bundle
-import android.util.Log
-import android.widget.Toast
+import android.provider.MediaStore
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowForward
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
+import androidx.compose.ui.*
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.example.demo.ui.theme.DemoTheme
-import com.example.demo.ui.theme.AzulFondo
-import com.example.demo.ui.theme.BlancoTexto
-
-private const val TAG = "MainActivity"
+import androidx.compose.ui.unit.*
+import com.example.demo.ui.theme.*
+import java.util.*
 
 class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        Log.v(TAG, "onCreate Called")
-        Toast.makeText(this, "onCreate Called", Toast.LENGTH_SHORT).show()
+        val prefs = getSharedPreferences("config", MODE_PRIVATE)
+        val idioma = prefs.getString("idioma", "es") ?: "es"
+        cambiarIdioma(this, idioma, false)
 
         setContent {
             DemoTheme {
@@ -54,31 +48,6 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
-
-    override fun onStart() {
-        super.onStart()
-        Log.v(TAG, "onStart Called")
-    }
-
-    override fun onResume() {
-        super.onResume()
-        Log.v(TAG, "onResume Called")
-    }
-
-    override fun onPause() {
-        super.onPause()
-        Log.v(TAG, "onPause Called")
-    }
-
-    override fun onStop() {
-        super.onStop()
-        Log.v(TAG, "onStop Called")
-    }
-
-    override fun onDestroy() {
-        super.onDestroy()
-        Log.v(TAG, "onDestroy Called")
-    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -86,6 +55,9 @@ class MainActivity : ComponentActivity() {
 fun PantallaPrincipal() {
 
     var contador by rememberSaveable { mutableStateOf(1) }
+    var expanded by remember { mutableStateOf(false) }
+    var expandedIdioma by remember { mutableStateOf(false) }
+
     val context = LocalContext.current
 
     val imagenes = listOf(
@@ -101,49 +73,167 @@ fun PantallaPrincipal() {
             .background(AzulFondo)
     ) {
 
-        // 🔹 TOOLBAR
         TopAppBar(
             title = {
-                Text(
-                    text = stringResource(id = R.string.app_name),
-                    color = BlancoTexto
-                )
+                Text(stringResource(R.string.app_name), color = BlancoTexto)
             },
+
             navigationIcon = {
                 Icon(
-                    painter = painterResource(id = R.drawable.ic_launcher_foreground),
-                    contentDescription = "Icono",
+                    painterResource(R.drawable.ic_launcher_foreground),
+                    contentDescription = null,
                     modifier = Modifier.padding(start = 8.dp)
                 )
             },
+
             actions = {
+
                 IconButton(onClick = {
-                    val intent = Intent(context, SegundaActivity::class.java)
-                    context.startActivity(intent)
+                    context.startActivity(Intent(context, SegundaActivity::class.java))
                 }) {
-                    Icon(
-                        imageVector = Icons.Default.ArrowForward,
-                        contentDescription = "Abrir pantalla",
-                        tint = BlancoTexto
-                    )
+                    Icon(Icons.Default.ArrowForward, null, tint = BlancoTexto)
+                }
+
+                Box {
+                    IconButton(onClick = { expanded = true }) {
+                        Icon(Icons.Default.MoreVert, null, tint = BlancoTexto)
+                    }
+
+                    DropdownMenu(
+                        expanded = expanded,
+                        onDismissRequest = { expanded = false }
+                    ) {
+
+                        
+                        DropdownMenuItem(
+                            text = { Text("WhatsApp") },
+                            onClick = {
+                                expanded = false
+                                val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/521234567890"))
+                                context.startActivity(intent)
+                            },
+                            leadingIcon = { Icon(Icons.Default.Phone, null) },
+                            trailingIcon = { Icon(Icons.Default.ArrowForward, null) }
+                        )
+
+
+                        DropdownMenuItem(
+                            text = { Text("Instagram") },
+                            onClick = {
+                                expanded = false
+                                val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://www.instagram.com"))
+                                context.startActivity(intent)
+                            },
+                            leadingIcon = { Icon(Icons.Default.Share, null) }
+                        )
+
+                        HorizontalDivider()
+
+
+                        DropdownMenuItem(
+                            text = { Text("Enviar correo") },
+                            onClick = {
+                                expanded = false
+                                val intent = Intent(Intent.ACTION_SENDTO).apply {
+                                    data = Uri.parse("mailto:")
+                                    putExtra(Intent.EXTRA_EMAIL, arrayOf("ejemplo@gmail.com"))
+                                    putExtra(Intent.EXTRA_SUBJECT, "Hola desde mi app")
+                                    putExtra(Intent.EXTRA_TEXT, "Mensaje de prueba")
+                                }
+                                context.startActivity(intent)
+                            },
+                            leadingIcon = { Icon(Icons.Default.Email, null) },
+                            trailingIcon = { Icon(Icons.Default.ArrowForward, null) }
+                        )
+
+
+                        DropdownMenuItem(
+                            text = { Text("Abrir cámara") },
+                            onClick = {
+                                expanded = false
+                                val intent = Intent(MediaStore.ACTION_IMAGE_CAPTURE)
+                                context.startActivity(intent)
+                            },
+                            leadingIcon = { Icon(Icons.Default.Favorite, null) }
+                        )
+
+                        HorizontalDivider()
+
+
+                        DropdownMenuItem(
+                            text = { Text("Cambiar idioma") },
+                            onClick = {
+                                expandedIdioma = true
+                            },
+                            leadingIcon = { Icon(Icons.Default.Settings, null) },
+                            trailingIcon = { Icon(Icons.Default.ArrowForward, null) }
+                        )
+
+
+                        DropdownMenuItem(
+                            text = { Text("Abrir Google") },
+                            onClick = {
+                                expanded = false
+                                val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com"))
+                                context.startActivity(intent)
+                            },
+                            leadingIcon = { Icon(Icons.Default.Home, null) }
+                        )
+
+
+                        DropdownMenuItem(
+                            text = { Text("Cerrar app") },
+                            onClick = {
+                                expanded = false
+                                (context as? Activity)?.finish()
+                            },
+                            leadingIcon = { Icon(Icons.Default.Close, null) }
+                        )
+                    }
+
+
+                    DropdownMenu(
+                        expanded = expandedIdioma,
+                        onDismissRequest = { expandedIdioma = false }
+                    ) {
+
+                        DropdownMenuItem(
+                            text = { Text("Español 🇲🇽") },
+                            onClick = {
+                                expandedIdioma = false
+                                cambiarIdioma(context, "es", true)
+                            }
+                        )
+
+                        DropdownMenuItem(
+                            text = { Text("English 🇺🇸") },
+                            onClick = {
+                                expandedIdioma = false
+                                cambiarIdioma(context, "en", true)
+                            }
+                        )
+
+                        DropdownMenuItem(
+                            text = { Text("Português 🇧🇷") },
+                            onClick = {
+                                expandedIdioma = false
+                                cambiarIdioma(context, "pt", true)
+                            }
+                        )
+                    }
                 }
             },
+
             colors = TopAppBarDefaults.topAppBarColors(
                 containerColor = AzulFondo
             )
         )
 
-        // 🔹 CONTENIDO
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(AzulFondo)
-        ) {
+        LazyColumn {
 
-            // Imagen principal
             item {
                 Image(
-                    painter = painterResource(id = R.drawable.telefono),
+                    painterResource(R.drawable.telefono),
                     contentDescription = null,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -152,98 +242,74 @@ fun PantallaPrincipal() {
                 )
             }
 
-            // Contador de likes
             item {
                 Row(
                     modifier = Modifier
-                        .padding(start = 16.dp, top = 12.dp)
+                        .padding(16.dp)
                         .clickable { contador++ },
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-
                     Image(
-                        painter = painterResource(id = R.drawable.ic_favorite),
-                        contentDescription = "Like",
+                        painterResource(R.drawable.ic_favorite),
+                        contentDescription = null,
                         modifier = Modifier.size(30.dp)
                     )
-
-                    Spacer(modifier = Modifier.width(8.dp))
-
-                    Text(
-                        text = contador.toString(),
-                        color = BlancoTexto,
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold
-                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(contador.toString(), color = BlancoTexto, fontWeight = FontWeight.Bold)
                 }
             }
 
-            item { Spacer(modifier = Modifier.height(24.dp)) }
-
-            // Carrusel
             item {
-                LazyRow(
-                    contentPadding = PaddingValues(horizontal = 16.dp)
-                ) {
-                    items(imagenes) { imagen ->
+                LazyRow {
+                    items(imagenes) {
                         Image(
-                            painter = painterResource(id = imagen),
+                            painterResource(it),
                             contentDescription = null,
                             modifier = Modifier
                                 .width(250.dp)
                                 .height(170.dp)
-                                .padding(end = 16.dp),
-                            contentScale = ContentScale.Crop
+                                .padding(8.dp)
                         )
                     }
                 }
             }
 
-            item { Spacer(modifier = Modifier.height(30.dp)) }
-
-            // Título
             item {
-                Text(
-                    text = stringResource(id = R.string.titulo),
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = BlancoTexto,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 24.dp)
-                )
+                Text(stringResource(R.string.titulo), color = BlancoTexto, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
             }
 
-            item { Spacer(modifier = Modifier.height(20.dp)) }
-
-            // Autor
             item {
-                Text(
-                    text = stringResource(id = R.string.autor),
-                    fontSize = 16.sp,
-                    color = BlancoTexto,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth()
-                )
+                Text(stringResource(R.string.autor), color = BlancoTexto, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
             }
 
-            item { Spacer(modifier = Modifier.height(20.dp)) }
-
-
             item {
-                Text(
-                    text = stringResource(id = R.string.descripcion),
-                    fontSize = 16.sp,
-                    color = BlancoTexto,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 24.dp)
-                )
+                Text(stringResource(R.string.descripcion), color = BlancoTexto, textAlign = TextAlign.Center, modifier = Modifier.padding(16.dp))
             }
-
-            item { Spacer(modifier = Modifier.height(80.dp)) }
         }
+    }
+}
+
+
+
+fun cambiarIdioma(context: Context, idioma: String, reiniciar: Boolean) {
+
+    val locale = Locale(idioma)
+    Locale.setDefault(locale)
+
+    val config = Configuration()
+    config.setLocale(locale)
+
+    context.resources.updateConfiguration(
+        config,
+        context.resources.displayMetrics
+    )
+
+    val prefs = context.getSharedPreferences("config", Context.MODE_PRIVATE)
+    prefs.edit().putString("idioma", idioma).apply()
+
+    if (reiniciar) {
+        val intent = Intent(context, MainActivity::class.java)
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
+        context.startActivity(intent)
     }
 }
